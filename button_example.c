@@ -9,6 +9,7 @@
  */
 
 #include "button.h"
+
 #include <stdio.h>
 
 /*============================================================================
@@ -56,7 +57,7 @@ static Button_Combo_t g_combo_quick_exit;
  * @param user_data 用户数据指针，这里传入按键ID
  * @return uint8_t 按键电平状态 (0: 按下, 1: 释放)
  */
-static uint8_t ReadKeyGpio(void *user_data)
+static uint8_t ReadKeyGpio(void* user_data)
 {
     uint8_t key_id = (uint8_t) (uintptr_t) user_data;
 
@@ -107,10 +108,10 @@ static uint8_t ReadKeyGpio(void *user_data)
  * @param btn 按键指针
  * @param event 按键事件
  */
-static void ButtonEventCallback(Button_t *btn, Button_Event_t event)
+static void ButtonEventCallback(Button_t* btn, Button_Event_t event)
 {
-    const char *btn_name   = btn->name ? btn->name : "Unknown";
-    const char *event_name = Button_GetEventName(event);
+    const char* btn_name   = btn->name ? btn->name : "Unknown";
+    const char* event_name = Button_GetEventName(event);
 
     printf("[Button] %s: %s\n", btn_name, event_name);
 
@@ -171,7 +172,7 @@ static void ButtonEventCallback(Button_t *btn, Button_Event_t event)
  * @param combo 组合按键指针
  * @param event 组合按键事件
  */
-static void ComboEventCallback(Button_Combo_t *combo, Button_ComboEvent_t event)
+static void ComboEventCallback(Button_Combo_t* combo, Button_ComboEvent_t event)
 {
     switch (combo->config.combo_id)
     {
@@ -222,12 +223,12 @@ static void ComboEventCallback(Button_Combo_t *combo, Button_ComboEvent_t event)
 static void InitButtons(void)
 {
     /* 初始化单个按键 */
-    Button_Init(&g_key_up, KEY_UP, "UP", ReadKeyGpio, (void *) (uintptr_t) KEY_UP, 0);
-    Button_Init(&g_key_down, KEY_DOWN, "DOWN", ReadKeyGpio, (void *) (uintptr_t) KEY_DOWN, 0);
-    Button_Init(&g_key_left, KEY_LEFT, "LEFT", ReadKeyGpio, (void *) (uintptr_t) KEY_LEFT, 0);
-    Button_Init(&g_key_right, KEY_RIGHT, "RIGHT", ReadKeyGpio, (void *) (uintptr_t) KEY_RIGHT, 0);
-    Button_Init(&g_key_select, KEY_SELECT, "SELECT", ReadKeyGpio, (void *) (uintptr_t) KEY_SELECT, 0);
-    Button_Init(&g_key_back, KEY_BACK, "BACK", ReadKeyGpio, (void *) (uintptr_t) KEY_BACK, 0);
+    Button_Init(&g_key_up, KEY_UP, "UP", ReadKeyGpio, (void*) (uintptr_t) KEY_UP, 0);
+    Button_Init(&g_key_down, KEY_DOWN, "DOWN", ReadKeyGpio, (void*) (uintptr_t) KEY_DOWN, 0);
+    Button_Init(&g_key_left, KEY_LEFT, "LEFT", ReadKeyGpio, (void*) (uintptr_t) KEY_LEFT, 0);
+    Button_Init(&g_key_right, KEY_RIGHT, "RIGHT", ReadKeyGpio, (void*) (uintptr_t) KEY_RIGHT, 0);
+    Button_Init(&g_key_select, KEY_SELECT, "SELECT", ReadKeyGpio, (void*) (uintptr_t) KEY_SELECT, 0);
+    Button_Init(&g_key_back, KEY_BACK, "BACK", ReadKeyGpio, (void*) (uintptr_t) KEY_BACK, 0);
 
     /* 注册按键回调函数 */
     Button_RegisterCallback(&g_key_up, ButtonEventCallback);
@@ -347,8 +348,11 @@ void ButtonComboExample(void)
         Button_EventRecord_t record;
         while (Button_EventBuffer_Get(&record) == BUTTON_OK)
         {
-            printf("[EventBuffer] 按键%d, 事件:%s, 连击:%d, 时间:%lu\n", record.button->id,
-                   Button_GetEventName(record.event), record.click_cnt, record.timestamp);
+            printf("[EventBuffer] 按键%d, 事件:%s, 连击:%d, 时间:%lu\n",
+                   record.button->id,
+                   Button_GetEventName(record.event),
+                   record.click_cnt,
+                   record.timestamp);
         }
 #endif
 

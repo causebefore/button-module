@@ -16,11 +16,11 @@
  *                              私有变量
  *============================================================================*/
 
-static Button_t *s_button_head  = NULL; /* 按键链表头指针 */
+static Button_t* s_button_head  = NULL; /* 按键链表头指针 */
 static uint8_t   s_button_count = 0;    /* 已注册的按键数量 */
 
 #if BUTTON_COMBO_ENABLE
-static Button_Combo_t *s_combo_head  = NULL; /* 组合按键链表头指针 */
+static Button_Combo_t* s_combo_head  = NULL; /* 组合按键链表头指针 */
 static uint8_t         s_combo_count = 0;    /* 已注册的组合按键数量 */
 #endif
 
@@ -33,22 +33,21 @@ static uint32_t             s_timestamp_ms = 0; /* 系统时间戳 */
  *                              私有宏定义
  *============================================================================*/
 
-#define MS_TO_TICKS(ms)                ((ms) / BUTTON_SCAN_PERIOD_MS)                /* 时间转换为扫描次数 */
+#define MS_TO_TICKS(ms)                ((ms) / BUTTON_SCAN_PERIOD_MS)                /* 时间转换为扫描次数    */
 #define GET_DEBOUNCE_TICKS(btn)        MS_TO_TICKS((btn)->config.debounce_ms)        /* 获取按键的消抖扫描次数 */
 #define GET_LONG_PRESS_TICKS(btn)      MS_TO_TICKS((btn)->config.long_press_ms)      /* 获取按键的长按扫描次数 */
 #define GET_LONG_PRESS_HOLD_TICKS(btn) MS_TO_TICKS((btn)->config.long_press_hold_ms) /* 获取按键的长按持续扫描次数 */
-#define GET_DOUBLE_CLICK_TICKS(btn)    MS_TO_TICKS((btn)->config.double_click_ms)    /* 获取按键的双击间隔扫描次数 */
-
+#define GET_DOUBLE_CLICK_TICKS(btn)    MS_TO_TICKS((btn)->config.double_click_ms)    /* 获取按键的双击间隔扫描次数*/
 #if BUTTON_COMBO_ENABLE
-#define GET_COMBO_TIMEOUT_TICKS(combo) MS_TO_TICKS((combo)->config.timeout_ms) /* 获取组合按键超时扫描次数 */
-#define GET_COMBO_HOLD_TICKS(combo)    MS_TO_TICKS((combo)->config.hold_ms)    /* 获取组合按键长按扫描次数 */
+    #define GET_COMBO_TIMEOUT_TICKS(combo) MS_TO_TICKS((combo)->config.timeout_ms) /* 获取组合按键超时扫描次数 */
+    #define GET_COMBO_HOLD_TICKS(combo)    MS_TO_TICKS((combo)->config.hold_ms)    /* 获取组合按键长按扫描次数 */
 #endif
 
 /*============================================================================
  *                              事件名称表
  *============================================================================*/
 
-static const char *s_event_names[] = {
+static const char* s_event_names[] = {
     "NONE",
     "PRESS",
     "RELEASE",
@@ -66,13 +65,13 @@ static const char *s_event_names[] = {
 
 #if BUTTON_COMBO_ENABLE
 static void    Button_ComboProcess(void);
-static void    Button_ComboCheck(Button_Combo_t *combo);
-static uint8_t Button_ComboGetPressedMask(Button_Combo_t *combo);
+static void    Button_ComboCheck(Button_Combo_t* combo);
+static uint8_t Button_ComboGetPressedMask(Button_Combo_t* combo);
 static void    Button_ComboNotify(uint8_t button_id, Button_Event_t event);
-static uint8_t Button_ComboFindButtonIndex(Button_Combo_t *combo, uint8_t button_id);
+static uint8_t Button_ComboFindButtonIndex(Button_Combo_t* combo, uint8_t button_id);
 #endif
 
-#if BUTTON_EVENT_BUFFER_ENABLE // 事件缓冲区启用宏定义
+#if BUTTON_EVENT_BUFFER_ENABLE  // 事件缓冲区启用宏定义
 /**
  * @brief
  *
@@ -80,7 +79,7 @@ static uint8_t Button_ComboFindButtonIndex(Button_Combo_t *combo, uint8_t button
  * @param[in] event  :事件类型
  *
  */
-static void Button_EventBuffer_Put(Button_t *btn, Button_Event_t event)
+static void Button_EventBuffer_Put(Button_t* btn, Button_Event_t event)
 {
     if (btn == NULL)
     {
@@ -122,7 +121,7 @@ static void Button_EventBuffer_Put(Button_t *btn, Button_Event_t event)
  * @param[in] event  :事件类型
  *
  */
-static void Button_TriggerEvent(Button_t *btn, Button_Event_t event)
+static void Button_TriggerEvent(Button_t* btn, Button_Event_t event)
 {
     if (btn == NULL)
     {
@@ -168,7 +167,7 @@ static void Button_TriggerEvent(Button_t *btn, Button_Event_t event)
  *
  * @return uint8_t  :当前电平
  */
-static uint8_t Button_ReadLevel(Button_t *btn)
+static uint8_t Button_ReadLevel(Button_t* btn)
 {
     if (btn->read_pin != NULL)
     {
@@ -184,7 +183,7 @@ static uint8_t Button_ReadLevel(Button_t *btn)
  *
  * @return uint8_t  :1表示按下，0表示未按下
  */
-static uint8_t Button_IsActive(Button_t *btn)
+static uint8_t Button_IsActive(Button_t* btn)
 {
     if (btn == NULL)
     {
@@ -199,7 +198,7 @@ static uint8_t Button_IsActive(Button_t *btn)
  * @param[in] btn  :按键指针
  *
  */
-static void Button_StateMachine(Button_t *btn)
+static void Button_StateMachine(Button_t* btn)
 {
     if (btn == NULL)
     {
@@ -356,7 +355,7 @@ static void Button_StateMachine(Button_t *btn)
  * @param[in] config  :时间配置指针(输出)
  *
  */
-void Button_GetDefaultConfig(Button_Config_t *config)
+void Button_GetDefaultConfig(Button_Config_t* config)
 {
     if (config != NULL)
     {
@@ -384,13 +383,8 @@ void Button_GetDefaultConfig(Button_Config_t *config)
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_InitEx(Button_t              *btn,
-                              uint8_t                id,
-                              const char            *name,
-                              Button_ReadPin_t       read_pin,
-                              void                  *user_data,
-                              uint8_t                active_level,
-                              const Button_Config_t *config)
+Button_Status_t Button_InitEx(Button_t* btn, uint8_t id, const char* name, Button_ReadPin_t read_pin, void* user_data,
+                              uint8_t active_level, const Button_Config_t* config)
 {
     if (btn == NULL || read_pin == NULL)
     {
@@ -451,12 +445,8 @@ Button_Status_t Button_InitEx(Button_t              *btn,
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_Init(Button_t        *btn,
-                            uint8_t          id,
-                            const char      *name,
-                            Button_ReadPin_t read_pin,
-                            void            *user_data,
-                            uint8_t          active_level)
+Button_Status_t Button_Init(Button_t* btn, uint8_t id, const char* name, Button_ReadPin_t read_pin, void* user_data,
+                            uint8_t active_level)
 {
     return Button_InitEx(btn, id, name, read_pin, user_data, active_level, NULL);
 }
@@ -469,7 +459,7 @@ Button_Status_t Button_Init(Button_t        *btn,
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_SetEventFilter(Button_t *btn, uint8_t event_mask)
+Button_Status_t Button_SetEventFilter(Button_t* btn, uint8_t event_mask)
 {
     if (btn == NULL)
     {
@@ -487,7 +477,7 @@ Button_Status_t Button_SetEventFilter(Button_t *btn, uint8_t event_mask)
  *
  * @return uint8_t  :按键ID
  */
-uint8_t Button_GetID(Button_t *btn)
+uint8_t Button_GetID(Button_t* btn)
 {
     if (btn == NULL)
     {
@@ -503,9 +493,9 @@ uint8_t Button_GetID(Button_t *btn)
  *
  * @return  按键指针，未找到返回NULL
  */
-Button_t *Button_FindByID(uint8_t id)
+Button_t* Button_FindByID(uint8_t id)
 {
-    Button_t *node = s_button_head;
+    Button_t* node = s_button_head;
 
     while (node != NULL)
     {
@@ -527,7 +517,7 @@ Button_t *Button_FindByID(uint8_t id)
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_SetConfig(Button_t *btn, const Button_Config_t *config)
+Button_Status_t Button_SetConfig(Button_t* btn, const Button_Config_t* config)
 {
     if (btn == NULL || config == NULL)
     {
@@ -546,7 +536,7 @@ Button_Status_t Button_SetConfig(Button_t *btn, const Button_Config_t *config)
  *
  * @return 0: 成功, -1: 失败
  */
-Button_Status_t Button_RegisterCallback(Button_t *btn, Button_EventCallback_t callback)
+Button_Status_t Button_RegisterCallback(Button_t* btn, Button_EventCallback_t callback)
 {
     if (btn == NULL)
     {
@@ -568,9 +558,9 @@ Button_Status_t Button_RegisterCallback(Button_t *btn, Button_EventCallback_t ca
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_Start(Button_t *btn)
+Button_Status_t Button_Start(Button_t* btn)
 {
-    Button_t *node;
+    Button_t* node;
 
     if (btn == NULL)
     {
@@ -602,10 +592,10 @@ Button_Status_t Button_Start(Button_t *btn)
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_Stop(Button_t *btn)
+Button_Status_t Button_Stop(Button_t* btn)
 {
-    Button_t *prev = NULL;
-    Button_t *node = s_button_head;
+    Button_t* prev = NULL;
+    Button_t* node = s_button_head;
 
     if (btn == NULL)
     {
@@ -642,7 +632,7 @@ Button_Status_t Button_Stop(Button_t *btn)
  */
 void Button_Tick(void)
 {
-    Button_t *node = s_button_head;
+    Button_t* node = s_button_head;
 
     /* 处理单按键 */
     while (node != NULL)
@@ -664,7 +654,7 @@ void Button_Tick(void)
  *
  * @return uint8_t  :1表示按下，0表示未按下
  */
-uint8_t Button_IsPressed(Button_t *btn)
+uint8_t Button_IsPressed(Button_t* btn)
 {
     if (btn == NULL)
     {
@@ -680,7 +670,7 @@ uint8_t Button_IsPressed(Button_t *btn)
  *
  * @return uint8_t  :连击次数
  */
-uint8_t Button_GetClickCount(Button_t *btn)
+uint8_t Button_GetClickCount(Button_t* btn)
 {
     if (btn == NULL)
     {
@@ -696,7 +686,7 @@ uint8_t Button_GetClickCount(Button_t *btn)
  *
  * @return Button_Event_t  :上次事件
  */
-Button_Event_t Button_GetLastEvent(Button_t *btn)
+Button_Event_t Button_GetLastEvent(Button_t* btn)
 {
     if (btn == NULL)
     {
@@ -712,7 +702,7 @@ Button_Event_t Button_GetLastEvent(Button_t *btn)
  *
  * @return const char*  :事件名称字符串,未找到返回"UNKNOWN"
  */
-const char *Button_GetEventName(Button_Event_t event)
+const char* Button_GetEventName(Button_Event_t event)
 {
     if (event < 0 || event >= BUTTON_EVENT_MAX)
     {
@@ -763,7 +753,7 @@ void Button_EventBuffer_Init(void)
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_EventBuffer_Get(Button_EventRecord_t *record)
+Button_Status_t Button_EventBuffer_Get(Button_EventRecord_t* record)
 {
     if (record == NULL || s_event_buffer.count == 0)
     {
@@ -787,7 +777,7 @@ Button_Status_t Button_EventBuffer_Get(Button_EventRecord_t *record)
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_EventBuffer_Peek(Button_EventRecord_t *record)
+Button_Status_t Button_EventBuffer_Peek(Button_EventRecord_t* record)
 {
     if (record == NULL || s_event_buffer.count == 0)
     {
@@ -894,7 +884,7 @@ uint32_t Button_GetTimestamp(void)
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_ComboInit(Button_Combo_t *combo, const Button_ComboConfig_t *config)
+Button_Status_t Button_ComboInit(Button_Combo_t* combo, const Button_ComboConfig_t* config)
 {
     if (combo == NULL || config == NULL)
     {
@@ -934,9 +924,9 @@ Button_Status_t Button_ComboInit(Button_Combo_t *combo, const Button_ComboConfig
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_ComboStart(Button_Combo_t *combo)
+Button_Status_t Button_ComboStart(Button_Combo_t* combo)
 {
-    Button_Combo_t *node;
+    Button_Combo_t* node;
 
     if (combo == NULL)
     {
@@ -969,10 +959,10 @@ Button_Status_t Button_ComboStart(Button_Combo_t *combo)
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_ComboStop(Button_Combo_t *combo)
+Button_Status_t Button_ComboStop(Button_Combo_t* combo)
 {
-    Button_Combo_t *prev = NULL;
-    Button_Combo_t *node = s_combo_head;
+    Button_Combo_t* prev = NULL;
+    Button_Combo_t* node = s_combo_head;
 
     if (combo == NULL)
     {
@@ -1010,7 +1000,7 @@ Button_Status_t Button_ComboStop(Button_Combo_t *combo)
  *
  * @return Button_Status_t :状态码
  */
-Button_Status_t Button_ComboRegisterCallback(Button_Combo_t *combo, Button_ComboEventCallback_t callback)
+Button_Status_t Button_ComboRegisterCallback(Button_Combo_t* combo, Button_ComboEventCallback_t callback)
 {
     if (combo == NULL)
     {
@@ -1040,7 +1030,7 @@ uint8_t Button_ComboGetCount(void)
  */
 static void Button_ComboProcess(void)
 {
-    Button_Combo_t *combo = s_combo_head;
+    Button_Combo_t* combo = s_combo_head;
 
     while (combo != NULL)
     {
@@ -1054,7 +1044,7 @@ static void Button_ComboProcess(void)
  *
  * @param[in] combo  :组合按键指针
  */
-static void Button_ComboCheck(Button_Combo_t *combo)
+static void Button_ComboCheck(Button_Combo_t* combo)
 {
     uint8_t current_mask = Button_ComboGetPressedMask(combo);
 
@@ -1131,13 +1121,13 @@ static void Button_ComboCheck(Button_Combo_t *combo)
  *
  * @return uint8_t  :按下的按键掩码
  */
-static uint8_t Button_ComboGetPressedMask(Button_Combo_t *combo)
+static uint8_t Button_ComboGetPressedMask(Button_Combo_t* combo)
 {
     uint8_t mask = 0;
 
     for (uint8_t i = 0; i < combo->config.button_count; i++)
     {
-        Button_t *btn = Button_FindByID(combo->config.button_ids[i]);
+        Button_t* btn = Button_FindByID(combo->config.button_ids[i]);
         if (btn != NULL && Button_IsPressed(btn))
         {
             mask |= (1 << i);
@@ -1169,7 +1159,7 @@ static void Button_ComboNotify(uint8_t button_id, Button_Event_t event)
  *
  * @return uint8_t  :索引值，未找到返回0xFF
  */
-static uint8_t Button_ComboFindButtonIndex(Button_Combo_t *combo, uint8_t button_id)
+static uint8_t Button_ComboFindButtonIndex(Button_Combo_t* combo, uint8_t button_id)
 {
     for (uint8_t i = 0; i < combo->config.button_count; i++)
     {
